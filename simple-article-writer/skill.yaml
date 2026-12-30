@@ -1,0 +1,70 @@
+name: simple-article-writer
+version: 1.0.0
+description: >-
+  Write clear, easy-to-read articles on any topic using one-clause simple
+  sentences, everyday words, and body paragraphs validated at 45-60 words.
+entrypoint: SKILL.md
+triggers:
+  - simple article
+  - easy-to-read article
+  - simple sentences
+  - plain English article
+  - accessible blog post
+  - rewrite in simple sentences
+tags:
+  - writing
+  - editing
+  - plain-language
+  - articles
+  - simple-sentences
+  - readability
+  - validation
+when_to_use:
+  - The user asks for an article, blog post, explainer, or guide in simple English.
+  - The user asks to rewrite or simplify dense text into short, clear sentences.
+  - The user needs every body paragraph held to 45-60 words without padding.
+  - A writing workflow needs a deterministic style check before delivery.
+entrypoints:
+  instructions: SKILL.md
+  prompt: prompts/generic-agent-prompt.md
+  validator: scripts/validator.py
+scripts:
+  - name: validator
+    path: scripts/validator.py
+    runtime: python3
+    dependencies: []
+    description: Validate paragraph length, simple-sentence rules, commas, and vocabulary.
+    usage: python3 scripts/validator.py draft.md
+    options:
+      - --json
+      - --allow-term WORD
+      - --allow-warnings
+      - --min-words N
+      - --max-words N
+      - --max-sentence-words N
+resources:
+  article_plan: references/article-plan.md
+  style_rules: references/style-rules.md
+  word_choice_guide: references/word-choice-guide.md
+  template: templates/article-template.md
+  good_example: examples/good-example.md
+  bad_example: examples/bad-example.md
+tests:
+  command: python3 -m unittest discover -s tests -v
+  path: tests/test_validator.py
+defaults:
+  min_words_per_paragraph: 45
+  max_words_per_paragraph: 60
+  target_words_per_paragraph: 52
+  target_sentence_words: 6-14
+  max_sentence_words: 18
+  allow_warnings: false
+workflow:
+  - Research
+  - Fact Bank
+  - Paragraph Map
+  - Sentence Bank
+  - Draft
+  - Python Validator
+  - Fix
+  - Re-validate
