@@ -1,271 +1,355 @@
-# Style Rules: Do and Don't
+# Personage Profile Style Rules: Do and Don't
 
-These rules apply to every prose paragraph in the article body. Titles and
-headings are exempt from word counts, but should still be short and clear.
-Every "After" example below is written in the required style.
+These rules apply to every article produced with this skill. The aim is a
+clean, trustworthy reference profile that a reader can scan in one sitting.
+The model is the Jhegson Mendez profile in `examples/good-example.md`; the
+older Bakhar Nabieva sample shows the same section idea but contains typos,
+outdated facts and placeholder copy that this skill must not copy.
 
-## 1. The one-clause, one-idea test
+## 1. Overall shape
 
-A valid sentence contains **one independent clause** and **one main idea**.
+**Do** use this order:
 
-Ask three questions about every sentence:
+1. `# {Name}`
+2. One-line standfirst
+3. Metadata blockquote with five fields
+4. Two intro paragraphs
+5. Short Bio / Wiki
+6. Age and Birthplace
+7. Height and Physical Description
+8. Relationship and Marital Status
+9. Educational Background
+10. Professional Life and Controversy
+11. Career Achievements (optional)
+12. Social Media (optional)
+13. Net Worth and Salary Information
+14. Common Questions (required, last)
 
-1. How many subject-verb ideas does it contain? The answer must be one.
-2. Does any connector attach a second clause? If yes, split the sentence.
-3. Can a busy reader understand the idea after one reading? If not, simplify it.
+**Don't** invent a different structure, bury the FAQ in the middle, or mix
+two roles into one section so that another required role disappears.
 
-**Don't:** Maya opened the door and she walked into the cold room.
-**Do:** Maya opened the door. She walked into the cold room.
+### Required roles and accepted headings
 
-**Don't:** The small red wooden box sits on the table.
-**Do:** The box is small. It is red. It sits on the table. (Keep only the details the reader needs.)
-
-## 2. Compound sentences: banned joins
-
-Never join clauses with a coordinating conjunction or a semicolon.
-
-| Join | Don't (flawed) | Do (two simple sentences) |
+| Role | Example headings | Required? |
 | --- | --- | --- |
-| `and` | Maya opened the door and she walked inside. | Maya opened the door. She walked inside. |
-| `but` | Liam wanted tea but the shop was closed. | Liam wanted tea. The shop was closed. |
-| `or` | We can walk or we can take the bus. | We can walk. We can take the bus. |
-| `so` | The rain stopped so we went outside. | The rain stopped. We went outside. |
-| `yet` | She trained hard yet she lost the race. | She trained hard. She lost the race. |
-| `for` | He stayed home for he felt ill. | He felt ill. He stayed home. |
-| `nor` | She did not sing nor did she dance. | She did not sing. She did not dance. |
-| `;` | Maya opened the door; the room was empty. | Maya opened the door. The room was empty. |
+| `bio` | `{Name} Short Bio`, `{Name} Wiki`, `{Name} Biography` | Yes |
+| `age` | `How old is {Name}?`, `{Name} Age and Birthplace` | Yes |
+| `physical` | `{Name} Height and Physical Description` | Yes |
+| `relationship` | `{Name} Relationship and Marital Status`, `Marital Status and Affairs` | Yes |
+| `education` | `{Name} Educational Background`, `Educational Qualifications` | Yes |
+| `career` | `{Name} Professional Life and Controversy`, `Professional Life` | Yes |
+| `achievements` | `{Name} Career Achievements`, `Career Highlights` | Optional |
+| `social` | `{Name} Social Media` | Optional |
+| `networth` | `{Name} Net Worth and Salary Information` | Yes |
+| `faq` | `Common Questions About {Name}`, `Common Question of {Name}` | Yes, last |
 
-### Coordinated actions
+## 2. Title, standfirst and metadata
 
-Two actions usually need two sentences, even when they share a subject.
+**Do** keep the H1 to the subject's name. Put a one-line descriptor below it,
+then a metadata blockquote with hard line breaks (two trailing spaces) and all
+five fields:
 
-**Don't:** She washed the cups and dried them.
-**Do:** She washed the cups. She dried them.
+```markdown
+# Jhegson Mendez
 
-**Don't:** He stood up and opened the window.
-**Do:** He stood up. He opened the window.
+Ecuadorian defensive midfielder who joined Mamelodi Sundowns in December 2026 after starring for Independiente del Valle.
 
-### Lists inside a sentence
+> **From the desk:** The Personage Editorial  
+> **Born:** Apr 26, 1997  
+> **Age:** 29 years (as of December 2026)  
+> **Net worth:** Approx. $3 million (estimated)  
+> **Updated:** Dec 30, 2026
+```
 
-**Don't:** The flag is red, white, and blue.
-**Do:** The flag has red stripes. It also has white stripes. The last stripes are blue.
+**Don't** omit fields, use a vague update date, or write the metadata as a
+loose block of plain text with no labels:
 
-**Don't:** Maya packed apples, bread, cheese, and water.
-**Do:** Maya packed apples. She also packed bread. She added cheese. She brought water too.
+```text
+Updated: Recently
+```
 
-### Conservative word scanner
+**Why:** the validator requires From the desk, Born, Age, Net worth and a full
+Updated date. `metadata_date` fires when Updated has no full date.
 
-The validator does not guess whether a coordinator is joining clauses. It flags
-`and`, `but`, `or`, `so`, `yet`, `for`, and `nor` **anywhere** in the body.
-Rewrite phrases that use them:
+## 3. Intro paragraphs
 
-| Don't (flagged word) | Do (rewrite) |
+**Do** write two short paragraphs. The first identifies the subject and why
+they matter. The second gives birth/age context and previews the profile.
+
+**Do:**
+
+> Jhegson Méndez is an Ecuadorian professional footballer who plays as a defensive midfielder for Mamelodi Sundowns in South Africa. He came through Independiente del Valle's academy and later played for Orlando City, Los Angeles FC, São Paulo and Elche. Sundowns officially unveiled him on 30 December 2026.
+>
+> He was born on 26 April 1997 in Mira, Ecuador, and is 29 years old in 2026. This profile covers his age, height, family, education, club career, Ecuador caps, social media and estimated net worth.
+
+**Don't** open with hype, questions, first-person promises or "Let's check":
+
+> Are you interested to know Bakhar Nabieva? She is one of the most promising fitness professional, bodybuilding athlete, fitness model, and Social media influencer of this time. Here we have covered her biography. Let's Check.
+
+**Why:** hype and broken grammar lower trust. The validator also flags an intro
+with fewer than two paragraphs (`intro_too_few`) and any prose paragraph
+outside 25-90 words (`paragraph_word_count`).
+
+## 4. Quick-fact tables
+
+**Do** use a valid GFM two-column table in every data section. Blank header
+cells are allowed:
+
+```markdown
+|  |  |
 | --- | --- |
-| care for | tend, look after |
-| for example | Example: ... / start a new sentence |
-| for school | to school, at school |
-| bread and butter | bread with butter, or a separate sentence |
-| five or six | about five, a few |
-| so tired | worn out, or use a clearer verb: "She needed rest." |
-| not yet | still waiting: "She is still waiting." |
-| neither ... nor ... | two negative sentences |
+| **Full Name** | Jhegson Sebastián Méndez Carabalí |
+| **Nickname** | Sebas |
+| **Born** | 26 April 1997 |
+```
 
-## 3. Complex sentences: banned subordinators
+**Don't** paste table-like rows without a separator row. This is the most
+common low-quality pattern in old profiles:
 
-Never use a subordinate clause. The validator flags these words anywhere in
-the article body: `because`, `although`, `while`, `since`, `if`, `when`,
-`which`, `that`, `who`, `where`, `after`, `before`, `as`, `whereas`,
-`despite`, `though`.
+```markdown
+| **Real Name** | Bakhar Nabieva |
+| **Nickname** | Miss Iron Bum |
+| **Nationality** | Azerbaijan |
+```
 
-| Subordinator | Don't (flawed) | Do (separate simple sentences) |
-| --- | --- | --- |
-| `because` | She stayed home because it rained. | It rained. She stayed home. |
-| `although` | Although she was tired, she finished the report. | She was tired. She still finished the report. |
-| `while` | He read while she cooked. | He read a book. She cooked dinner. |
-| `since` | She left since the meeting ended. | The meeting ended. She left. |
-| `if` | Call me if you arrive early. | You may arrive early. Call me then. |
-| `when` | She smiled when she saw the dog. | She saw the dog. She smiled. |
-| `which` | The book which I bought is old. | I bought a book. The book is old. |
-| `that` | She said that she was ready. | She was ready. She said it. |
-| `who` | The woman who lives next door is a nurse. | A woman lives next door. She is a nurse. |
-| `where` | She works where the road ends. | The road ends near her office. She works there. |
-| `after` | She called after she arrived. | She arrived. Then she called. |
-| `before` | Wash your hands before you eat. | Wash your hands. Then eat. |
-| `as` | He left as the rain started. | The rain started. He left. |
-| `whereas` | Maya likes tea whereas Liam likes coffee. | Maya likes tea. Liam likes coffee. |
-| `despite` | Despite the cold, they walked. | The weather was cold. They walked anyway. |
-| `though` | She went out though she was tired. | She was tired. She went out. |
+**Why:** without `| --- | --- |`, Markdown renderers do not treat the rows as a
+table. The validator reports `table_malformed` and then `missing_table`.
 
-### Common phrases the scanner also flags
+### Table rules
 
-The scanner cannot tell a clause from a preposition. Rewrite the whole phrase.
+- Use two columns: short bold label on the left, verified value on the right.
+- Most tables need at least two data rows. The social media table may have one.
+- Never leave a cell empty (`table_empty_cell`).
+- Put units and dates inside the value: `1.80 m (5 ft 11 in)`, `225K followers as of Dec 30, 2026`.
+- When sources disagree, put both values in the value cell with attribution:
+  `1.80 m (5 ft 11 in) per FotMob; 1.75 m (5 ft 9 in) per Wikipedia`.
+- Do not use `Unknown`, `N/A`, `TBD`, `No Data Found`, `Not Yet` or
+  `Will update soon` as a value. Use `Private`, `Not publicly disclosed`, or
+  remove the row.
 
-| Don't (contains banned word) | Do (rewrite) |
+## 5. Section prose
+
+**Do** write one short paragraph (45-70 words target, 25-90 allowed) before or
+after each table. It explains the table, adds context and links the facts into
+a readable story.
+
+**Do:**
+
+> Méndez learned football in Independiente del Valle's academy from 2011 and reached the first team as a teenager. His formal schooling details stay private, while his football education came through Ecuador's youth structure. He represented Ecuador at under-17 and under-20 level, reaching the 2017 South American U-20 final. That pathway prepared him for senior international football.
+
+**Don't** leave a section as a table with no prose, or dump a list of facts
+with no explanation. The validator reports `missing_prose`.
+
+**Don't** copy source errors such as:
+
+- `People and her relatives often call him Miss Iron Bum.` (wrong pronoun)
+- `She is one of the most promising fitness professional` (number agreement)
+- `Brest size in inch` (typo)
+- `Educational QualificationsEducational Level` (merged table labels)
+- `western Ukraine'S Dnipropetrovsk Oblast` (capitalization and geography)
+
+**Do** correct them using verified facts:
+
+> She is known as Miss Iron Bum. She is a fitness model and bodybuilder from Azerbaijan.
+
+## 6. Relationship and privacy
+
+**Do** state only verified public information and explain limits plainly:
+
+> Jhegson Méndez keeps his romantic life private and does not publish details about a partner. Older profile tables listed him as single. His public posts focus on club football, training and Ecuador duty rather than relationships.
+
+**Do** use table values such as `Private; older profiles listed single`,
+`None announced`, or `Not publicly disclosed`.
+
+**Don't** invent a spouse, partner, child, address, health detail or family
+name. Do not write `Will update soon` or `No Data Found`.
+
+## 7. Education when records are private
+
+**Do** keep the section and use the verified training route:
+
+> His formal schooling details stay private, while his football education came through Ecuador's youth structure.
+
+**Do** use academy, youth-team, apprenticeship or training facts in the table:
+
+|  |  |
 | --- | --- |
-| after lunch | later that day / at 1 p.m. |
-| before noon | ahead of noon / earlier than noon |
-| since 2020 | from 2020 to now |
-| as a teacher | She teaches at a school. |
-| as well | too |
-| that book | this book / the book |
-| when young | at a young age |
-| where she lives | in her city / at her home |
-| for example | Example: ... / start a new sentence |
+| **Football Academy** | Independiente del Valle (from 2011) |
+| **Youth Teams** | Ecuador U17 and U20 |
 
-## 4. Clean phrasing
+**Don't** guess a school or degree, and do not drop the required section.
 
-### Commas: one at most, zero preferred
+## 8. Career and controversy
 
-**Don't:** Maya packed apples, bread, cheese, water.
-**Do:** Maya packed apples. She also packed bread. She added cheese. She brought water too.
+**Do** summarize the path in chronological order, then note the current role
+and any documented controversy. If there is none, say so:
 
-**Don't:** The room was small, dark, cold.
-**Do:** The room was small. It was dark. It was cold.
+> No major disciplinary controversy is recorded in his career.
 
-One comma can introduce a short phrase:
+**Don't** add rumours, unnamed allegations, sensational adjectives or
+unsourced "scandals." If a controversy is documented, attribute it and keep
+the language precise.
 
-**Do:** At noon, Maya walked home.
-**Do:** On Tuesday, the team met in the hall.
+**Do** use two paragraphs when the career has enough verified material. Each
+paragraph must still be 25-90 words.
 
-Do not add a second comma. Split the sentence or remove the phrase.
+## 9. Net worth and salary
 
-### Participial phrases: no `-ing` or `-ed` attachments
+**Do** hedge every estimate, name the as-of year and separate verified figures
+from estimates:
 
-**Don't:** Walking to work, Maya called her sister.
-**Do:** Maya walked to work. She called her sister.
+> Jhegson Méndez's estimated net worth is about $3 million in 2026, matching recent published profiles. Spotrac lists roughly $2.25 million in MLS earnings from his Orlando City and LAFC contracts. His São Paulo, Independiente del Valle and Sundowns salaries are private, and Transfermarkt values him around €900,000 while FotMob lists €430,000. The net worth figure remains an editorial estimate.
 
-**Don't:** The team finished the report, checking every number.
-**Do:** The team finished the report. They checked every number.
+**Do** mention stale ranges and why they changed:
 
-**Don't:** The report, written in a hurry, had a mistake.
-**Do:** Someone wrote the report in a hurry. It had a mistake.
+> Older versions of this profile gave a broad range of $1 million to $7 million without a clear source. His 2022 LAFC contract carried a guaranteed salary of about $636,750.
 
-**Don't:** Having finished lunch, Liam went home.
-**Do:** Liam finished lunch. He went home.
+**Don't** state a precise figure with no source or hedge:
 
-**Don't:** Excited by the news, the crowd cheered.
-**Do:** The crowd heard the news. They cheered.
+> His net worth is $5 million.
 
-The validator flags these obvious patterns:
+**Why:** the validator warns with `net_worth_unhedged` when the section lacks
+words such as `approx.`, `estimated`, `about`, `reported`, `roughly` or
+`as of`.
 
-- A sentence that opens with an `-ing` or `-ed` word plus an early comma.
-- A comma followed by a word ending in `-ing` or `-ed`.
-- A comma followed by an irregular participle such as `written`, `built`, `made`, or `taken`.
+## 10. Common Questions FAQ
 
-### Stacked modifiers: one clear modifier
+**Do** use H3 questions ending in `?`, each followed by a direct answer
+paragraph:
 
-**Don't:** The tall dark wooden cabinet stands in the hall.
-**Do:** The cabinet is tall. It is made of dark wood. It stands in the hall.
+```markdown
+### How old is Jhegson Méndez?
 
-**Don't:** She gave a quick nervous little smile.
-**Do:** She smiled fast. Her smile looked nervous.
+He was born on 26 April 1997 and is 29 years old as of December 2026.
+```
 
-**Don't:** It was a bright warm sunny morning.
-**Do:** The morning was bright. The air was warm.
+**Do** write 6-9 questions. Cover:
 
-## 5. Easy vocabulary and filler
+- Who is the subject?
+- How old are they?
+- Where were they born?
+- Are they married or dating anyone publicly?
+- What is their net worth?
+- What is their profession, club or company?
+- What are their main achievements?
+- What is their social media handle?
 
-### Choose short, everyday words
+**Don't** put the FAQ before net worth or another section (`faq_not_last`).
+**Don't** use fewer than five questions (`faq_too_few`), omit an answer
+(`faq_missing_answer`), or write a non-question heading
+(`faq_question_format`).
 
-- Prefer `use` to `utilize`, `about` to `approximately`, `show` to `demonstrate`, `start` to `commence`, `help` to `facilitate`, `buy` to `purchase`, and `enough` to `sufficient`.
-- Keep necessary names, places, and technical terms. Explain a technical term in the next simple sentence.
-- Use the validator's `--allow-term TERM` option only for an essential term you have explained. It exempts vocabulary warnings only; it never exempts connectors.
-- See `references/word-choice-guide.md` for the full table.
+## 11. Voice, length and sentence rules
 
-The validator warns about any lowercase word with 12 or more letters or four or
-more estimated syllables. Titles, proper names, and sentence-initial words are
-exempt from that heuristic. Treat every warning as a prompt to simplify.
+### Voice
 
-### Cut filler
+- Third-person, neutral and factual.
+- No first-person promises, no direct address, no hype.
+- Use concrete roles, dates, numbers and properly attributed estimates.
+- Use one spelling for the subject's name in headings and consistent pronouns.
 
-The validator warns about these words and phrases:
+### Paragraph and sentence length
 
-| Type | Words or phrases | Rewrite idea |
+- Every non-FAQ prose paragraph: **25-90 words**, target **45-70**.
+- Sentences: target **12-25 words**; warning above **38**.
+- FAQ answers: short and direct, typically 8-30 words, not counted toward the
+  paragraph limit.
+- Paragraphs end with `.`, `?` or `!`.
+
+**Don't** pad a short paragraph with filler:
+
+> Her net worth is huge. It is very impressive. She earns money from social media. She will update this figure soon.
+
+**Do** add a verified fact and a dated estimate:
+
+> Published profiles estimate her net worth at roughly $250,000 to $500,000 as of 2020. She earns from modeling projects, brand collaborations and social media work, though her exact fees are private.
+
+## 12. Filler, repetition and placeholders
+
+### Filler words and phrases
+
+The validator warns (`filler`) about these words in prose:
+
+| Type | Words or phrases | What to do |
 | --- | --- | --- |
-| Filler words | actually, basically, just, literally, quite, rather, really, simply, truly, very | Delete it, or use a stronger verb or a concrete number. |
-| Filler phrases | in fact, of course, needless to say, it is important to note, it is worth noting, in many ways, at the end of the day | Delete the phrase and state the fact. |
+| Filler words | actually, basically, just, literally, quite, really, simply, truly, very | Delete the word or use a concrete detail. |
+| Filler phrases | in fact, of course, needless to say, it is important to note, it is worth noting, it's worth noting, in many ways, at the end of the day | Delete the phrase and state the fact. |
 
-**Don't:** The plan is very good and it is important to note that it really helps.
-**Do:** The plan is good. It helps people save time.
+**Don't:** She is a very famous fitness model and she is basically one of the most promising names today.
+**Do:** She is a fitness model and bodybuilder with 2.9 million Instagram followers.
 
-**Don't:** This is actually a very useful tool.
-**Do:** This tool saves an hour each day.
+### Repeated sentences
 
-## 6. Paragraph length: 45-60 words
+**Don't** paste the same exact sentence into several sections. The validator
+warns with `repeated_sentence`. Paraphrase with a different verified detail or
+cut the duplicate.
 
-Every body paragraph must contain **45 to 60 words**, inclusive. Aim for
-**52 words**. The validator reports one error for every paragraph outside the
-range.
+### Placeholder copy
 
-### When a paragraph is too short
+Never publish these:
 
-- Add a verified fact from the Fact Bank.
-- Add one concrete detail or number you already verified.
-- Merge the paragraph with a closely related paragraph.
+| Instead of | Write |
+| --- | --- |
+| `Will update soon` | A verified fact, or `Private` / `Not publicly disclosed` |
+| `No Data Found` | `Private` / `Not publicly disclosed`, or remove the row |
+| `Unknown` in a table | `Private` / `Not publicly disclosed`, or remove the row |
+| `TBD` / `TODO` | Finish the research or omit the optional row |
+| `Husband: Not Yet` | `Marital Status: Private` or `Not publicly disclosed` |
+| `{{PLACEHOLDER}}` / `[insert name]` | Real verified content |
 
-**Don't pad:**
-> Honeybees are very important. They are really great insects. Many people like them a lot.
+The validator reports `placeholder_text` for these in prose, tables, metadata
+or FAQ answers.
 
-**Do add substance:**
-> Almond farms need bees every spring. Apple farms need them too.
+## 13. Images and captions
 
-### When a paragraph is too long
+**Do** use descriptive alt text and an italic caption:
 
-- Cut repeated ideas and vague words.
-- Remove a side detail that does not serve the paragraph's one subtopic.
-- Split at a natural subtopic change when both sides can reach 45 words with real facts.
-- Move one complete fact to a neighboring paragraph when the logic stays clear.
+```markdown
+![Jhegson Méndez in action for Orlando City](https://example.com/jhegson-mendez.jpg)
+*Jhegson Méndez in action for Orlando City*
+```
 
-**Don't shave to fragments:**
-> Bees help farms. Farms grow food. Food is good.
+**Don't** use empty alt text (`![](url)`), which triggers
+`image_missing_alt`. Captions are ignored for paragraph word counts.
 
-**Do keep complete ideas:**
-> Honeybees help many farms grow food. They carry pollen from plant to plant.
+## 14. Validator codes quick reference
 
-### How words are counted
+| Code | Severity | Quick fix |
+| --- | --- | --- |
+| `missing_title` / `multiple_titles` | error | Use one H1. |
+| `metadata_missing` / `metadata_empty` | error | Add the five header fields with values. |
+| `metadata_date` | error | Use a full date such as `Dec 30, 2026`. |
+| `missing_section` | error | Add the required H2 role. |
+| `duplicate_section` | error | Keep one section per role. |
+| `section_order` | error | Restore standard order; achievements/social go between career and net worth. |
+| `faq_not_last` | error | Move Common Questions to the end. |
+| `intro_too_few` | error | Add two intro paragraphs before the first H2. |
+| `placeholder_text` | error | Replace with verified content or privacy language. |
+| `table_malformed` | error | Add header and `| --- | --- |`; match column counts. |
+| `missing_table` | error | Add a two-column table to the section. |
+| `table_too_few_rows` | error | Add verified rows. |
+| `table_empty_cell` | error | Fill or remove the row. |
+| `missing_prose` | error | Add a 25-90 word prose paragraph. |
+| `paragraph_word_count` | error | Target 45-70 words; allowed 25-90. |
+| `missing_punctuation` | error | End the paragraph with `.`, `?` or `!`. |
+| `faq_too_few` | error | Add H3 questions; 5 minimum, 6-9 recommended. |
+| `faq_question_format` | error | End each FAQ heading with `?`. |
+| `faq_missing_answer` | error | Add a short answer paragraph. |
+| `sentence_too_long` | warning | Split sentences over 38 words. |
+| `filler` | warning | Delete filler words or phrases. |
+| `repeated_sentence` | warning | Cut or rewrite the duplicate. |
+| `image_missing_alt` | warning | Add alt text. |
+| `net_worth_unhedged` | warning | Add estimate or as-of language. |
 
-- A contraction such as `don't` counts as one word.
-- A hyphenated term such as `long-term` counts as one word.
-- A number such as `1903` counts as one word.
-- Markdown symbols do not count.
-- Headings, list items, tables, images, code fences, and HTML comments are skipped.
-- Only prose paragraphs are checked as body paragraphs.
+## 15. Final review checklist
 
-## 7. Sentence length
-
-- Target **6-14 words** per sentence.
-- The validator warns above **18 words** (`sentence_too_long`).
-- The validator warns below **3 words** (`sentence_too_short`) because tiny sentences are often fragments.
-- All sentences must end with `.`, `?`, or `!` or they receive a `missing_punctuation` error.
-
-**Don't:** The company opened a new office in the city center on Monday morning after months of planning and hard work. (20 words)
-**Do:** The company opened a new office. It is in the city center. The office opened on Monday.
-
-## 8. Validator error and warning codes
-
-| Code | Severity | Meaning | Fix |
-| --- | --- | --- | --- |
-| `paragraph_word_count` | error | Paragraph is under 45 or over 60 words. | Rewrite to 45-60 words without filler. |
-| `semicolon` | error | Semicolon found. | Split into separate simple sentences. |
-| `compound_conjunction` | error | One of the seven coordinators appears. | Split or rewrite without the coordinator. |
-| `subordinator` | error | One of the sixteen subordinating words appears. | Split into separate simple sentences. |
-| `multiple_commas` | error | Sentence has more than one comma. | Split or remove commas. |
-| `participial_phrase` | error | Obvious `-ing` or `-ed` participial pattern. | Make a new sentence with a clear subject. |
-| `missing_punctuation` | error | Sentence lacks a final `.`, `?`, or `!`. | Add the correct final mark. |
-| `sentence_too_long` | warning | More than 18 words. | Split the sentence. |
-| `sentence_too_short` | warning | Fewer than 3 words. | Check for a fragment. |
-| `hard_word` | warning | 12+ letters or 4+ estimated syllables. | Use an easier word or allow an explained term. |
-| `filler` | warning | Filler word or phrase found. | Delete it. |
-| `stacked_modifiers` | warning | Three modifier-like words in a row. | Keep one modifier. |
-| `repeated_sentence` | warning | Exact sentence repeated. | Cut the padding or add a real fact. |
-| `no_paragraphs` | error | No prose body was found. | Add at least one body paragraph. |
-
-## 9. Final review checklist
-
-- [ ] Each sentence makes one point and has one subject-verb idea.
-- [ ] No banned coordinator or subordinator appears in the body.
-- [ ] No semicolons, no sentence has more than one comma, and no participial phrase remains.
-- [ ] Every word is familiar to a general reader.
-- [ ] No filler or repeated sentence remains.
-- [ ] Every body paragraph has 45-60 words and reaches the target without padding.
+- [ ] Header has H1, standfirst and all five metadata fields with a full Updated date.
+- [ ] Two intro paragraphs come before the first H2.
+- [ ] All required sections exist and follow the standard order.
+- [ ] Every data section has a valid table and at least one prose paragraph.
+- [ ] FAQ is last with 5+ H3 questions and answers (6-9 recommended).
+- [ ] Every fact, date, number and quote is verified and consistent.
+- [ ] Private details are protected with privacy-safe wording.
+- [ ] Net worth and other estimates are hedged and dated.
+- [ ] No placeholders, filler, repeated sentences or typos remain.
 - [ ] Validator output shows `Result: PASS (0 errors, 0 warnings)`.

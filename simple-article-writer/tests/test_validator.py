@@ -1,8 +1,9 @@
-"""Automated checks for the simple-article-writer validator."""
+"""Automated checks for the Personage profile validator."""
 
 from __future__ import annotations
 
 import json
+import re
 import subprocess
 import sys
 import unittest
@@ -15,214 +16,306 @@ if str(SCRIPTS) not in sys.path:
 
 import validator  # noqa: E402  (path setup must run first)
 
-
-FIVE_WORD_SENTENCES = [
-    "Maya reads one good book.",
-    "Liam draws a red boat.",
-    "Nora feeds the small cat.",
-    "Omar opens the blue box.",
-    "Rita writes a short note.",
-    "Paul cleans the large room.",
-    "Sara cooks a warm meal.",
-    "Tariq rides a fast bike.",
-    "Lena sings a soft song.",
-    "Ben builds a small desk.",
-    "Ava paints a bright star.",
-    "Ravi plants a green tree.",
-]
+GOOD_PATH = ROOT / "examples" / "good-example.md"
+BAD_PATH = ROOT / "examples" / "bad-example.md"
 
 
-def make_paragraph(sentence_count: int) -> str:
-    return " ".join(FIVE_WORD_SENTENCES[:sentence_count])
+def codes(report: validator.Report) -> set[str]:
+    return {issue.code for issue in report.issues}
 
 
-def only_short_check(text: str) -> validator.Report:
-    """Validate with a one-word paragraph minimum to isolate sentence checks."""
-    return validator.validate_text(text, min_words=1, max_words=60)
+class ProfileValidatorTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.good = GOOD_PATH.read_text(encoding="utf-8")
+        cls.bad = BAD_PATH.read_text(encoding="utf-8")
 
-
-class ValidatorTests(unittest.TestCase):
     # 1. Good example
     def test_good_example_passes_with_zero_errors_and_zero_warnings(self):
-        text = (ROOT / "examples" / "good-example.md").read_text(encoding="utf-8")
-        report = validator.validate_text(text)
+        report = validator.validate_text(self.good)
         self.assertEqual(report.errors, 0, [issue for issue in report.issues if issue.severity == "error"])
         self.assertEqual(report.warnings, 0, [issue for issue in report.issues if issue.severity == "warning"])
         self.assertTrue(report.passed)
-        self.assertEqual(report.paragraphs, 2)
-        self.assertEqual(report.paragraph_word_counts, [52, 52])
+        self.assertEqual(report.title, "Jhegson Mendez")
+        self.assertEqual(report.paragraphs, 13)
+        self.assertEqual(report.paragraph_word_counts[0], 47)
+        self.assertEqual(report.faq_count, 9)
+        self.assertEqual(report.table_count, 9)
+        self.assertTrue(
+            {"bio", "age", "physical", "relationship", "education", "career", "achievements", "social", "networth", "faq"}
+            .issubset(report.section_roles)
+        )
 
     # 2. Bad example
-    def test_bad_example_fails_with_all_required_violation_types(self):
-        text = (ROOT / "examples" / "bad-example.md").read_text(encoding="utf-8")
-        report = validator.validate_text(text)
-        codes = {issue.code for issue in report.issues}
+    def test_bad_example_fails_with_expected_violation_types(self):
+        report = validator.validate_text(self.bad)
+        found = codes(report)
         self.assertFalse(report.passed)
-        self.assertEqual(report.paragraph_word_counts, [29, 76])
+        self.assertEqual(report.faq_count, 2)
+        self.assertEqual(report.table_count, 0)
+        self.assertGreaterEqual(report.errors, 15)
         for required in (
+            "metadata_missing",
+            "intro_too_few",
+            "missing_section",
+            "table_malformed",
+            "missing_table",
             "paragraph_word_count",
-            "semicolon",
-            "compound_conjunction",
-            "subordinator",
-            "multiple_commas",
-            "participial_phrase",
+            "placeholder_text",
+            "faq_too_few",
+            "faq_missing_answer",
+            "filler",
         ):
-            self.assertIn(required, codes)
-        self.assertGreaterEqual(report.errors, 6)
+            self.assertIn(required, found)
 
-    # 3. Compound sentence detection
-    def test_compound_sentence_conjunctions_are_detected(self):
-        cases = [
-            "She opened the door and she walked inside.",
-            "He wanted tea but the shop was closed.",
-            "We can walk or we can take the bus.",
-            "The rain stopped so we went outside.",
-            "She trained hard yet she lost the race.",
-            "He stayed home for he felt ill.",
-            "She did not sing nor did she dance.",
-        ]
-        for sentence in cases:
-            with self.subTest(sentence=sentence):
-                report = only_short_check(sentence)
-                codes = [issue.code for issue in report.issues]
-                self.assertIn("compound_conjunction", codes)
-                self.assertFalse(report.passed)
-        for word in validator.COORDINATORS:
-            self.assertIn(word, validator.COORDINATOR_SET)
+    # 3. Metadata checks
+    def test_metadata_fields_are_required_non_empty_and_dated(self):
+        missing_net_worth = self.good.replace(
+            "> **Net worth:** Approx. $3 million (estimated)  \n", ""
+        )
+        report = validator.validate_text(missing_net_worth)
+        self.assertIn("metadata_missing", codes(report))
+        self.assertTrue(any("Net worth" in issue.message for issue in report.issues if issue.code == "metadata_missing"))
 
-    # 4. Complex / subordinate clause detection
-    def test_subordinate_clauses_and_subordinators_are_detected(self):
-        cases = [
-            "She stayed inside because the rain was heavy.",
-            "Although she was tired, she finished the report.",
-        ]
-        for sentence in cases:
-            with self.subTest(sentence=sentence):
-                report = only_short_check(sentence)
-                codes = [issue.code for issue in report.issues]
-                self.assertIn("subordinator", codes)
-                self.assertFalse(report.passed)
+        empty_born = self.good.replace("> **Born:** Apr 26, 1997  \n", "> **Born:**   \n")
+        report = validator.validate_text(empty_born)
+        self.assertIn("metadata_empty", codes(report))
 
-        required = {
-            "because",
-            "although",
-            "while",
-            "since",
-            "if",
-            "when",
-            "which",
-            "that",
-            "who",
-            "where",
-            "after",
-            "before",
-            "as",
-            "whereas",
-            "despite",
-            "though",
+        vague_date = self.good.replace("> **Updated:** Dec 30, 2026", "> **Updated:** Recently")
+        report = validator.validate_text(vague_date)
+        self.assertIn("metadata_date", codes(report))
+
+    # 4. Required sections, heading variants, and FAQ requirement
+    def test_faq_section_is_required(self):
+        without_faq = self.good.split("## Common Questions About Jhegson Mendez")[0]
+        report = validator.validate_text(without_faq)
+        self.assertFalse(report.passed)
+        self.assertEqual(report.faq_count, 0)
+        missing = [issue for issue in report.issues if issue.code == "missing_section"]
+        self.assertEqual(len(missing), 1)
+        self.assertIn("Common Questions", missing[0].message)
+
+    def test_heading_variants_map_to_profile_roles(self):
+        cases = {
+            "bio": ["Bakhar Nabieva Wiki", "Jhegson Mendez Short Bio", "Alex Morgan Quick Facts"],
+            "age": ["Bakhar Nabieva Age and birth place", "How old is Jhegson Mendez?", "Age and Birthplace"],
+            "physical": [
+                "Bakhar Nabieva Height and Physical Information",
+                "Jhegson Mendez Height and Physical Description",
+            ],
+            "relationship": [
+                "Bakhar Nabieva Marital Status and Affairs",
+                "Jhegson Mendez Relationship and Marital Status",
+            ],
+            "education": ["Educational Qualifications", "Jhegson Mendez Educational Backgrounds"],
+            "career": ["Professional Life", "Jhegson Mendez's Professional Life and Controversy"],
+            "achievements": ["Jhegson Mendez Career Achievements", "Career Highlights"],
+            "social": ["Jhegson Mendez Social Media", "Instagram"],
+            "networth": ["Bakhar Nabieva Net Worth and Salary", "Jhegson Mendez Net Worth and Salary Information"],
+            "faq": ["Common Question of Bakhar Nabieva", "Common Questions About Jhegson Mendez", "FAQ"],
         }
-        self.assertEqual(validator.SUBORDINATOR_SET, required)
-        sample = " ".join(f"She said {word} now." for word in sorted(required))
-        report = validator.validate_text(sample, min_words=1, max_words=1000)
-        self.assertEqual(report.errors, len(required))
+        for role, headings in cases.items():
+            for heading in headings:
+                with self.subTest(role=role, heading=heading):
+                    self.assertEqual(validator.classify_heading(heading), role)
 
-    # 5. Semicolon detection
-    def test_semicolons_are_detected(self):
-        report = only_short_check("Maya opened the door; the room was empty.")
-        codes = [issue.code for issue in report.issues]
-        self.assertIn("semicolon", codes)
-        self.assertEqual(report.errors, 1)
-        self.assertFalse(report.passed)
+    def test_faq_must_be_the_last_section(self):
+        before_faq, faq_part = self.good.split("## Common Questions About Jhegson Mendez")
+        before_net_worth, net_worth_part = before_faq.split(
+            "## Jhegson Mendez Net Worth and Salary Information"
+        )
+        reordered = (
+            before_net_worth
+            + "## Common Questions About Jhegson Mendez"
+            + faq_part
+            + "## Jhegson Mendez Net Worth and Salary Information"
+            + net_worth_part
+        )
+        report = validator.validate_text(reordered)
+        self.assertIn("faq_not_last", codes(report))
+        self.assertIn("section_order", codes(report))
 
-    # 6. Multiple comma detection
-    def test_multiple_commas_are_detected_but_one_comma_is_allowed(self):
-        bad = only_short_check("Maya packed apples, bread, cheese, water.")
-        self.assertIn("multiple_commas", [issue.code for issue in bad.issues])
-        self.assertFalse(bad.passed)
+    # 5. FAQ rules
+    def test_faq_requires_minimum_questions_and_answers(self):
+        marker = "## Common Questions About Jhegson Mendez"
+        head, tail = self.good.split(marker)
+        cut = tail.index("### Where was Jhegson Méndez born?")
+        short_faq = head + marker + tail[:cut]
+        report = validator.validate_text(short_faq)
+        self.assertEqual(report.faq_count, 2)
+        self.assertIn("faq_too_few", codes(report))
 
-        good = only_short_check("At noon, Maya walked home.")
-        self.assertEqual(good.errors, 0, good.issues)
-        self.assertTrue(good.passed)
+        no_question_mark = self.good.replace(
+            "### Who is Jhegson Méndez?", "### Who is Jhegson Méndez", 1
+        )
+        self.assertIn("faq_question_format", codes(validator.validate_text(no_question_mark)))
 
-    # 7. Paragraph word count bounds
-    def test_paragraph_word_count_bounds_are_inclusive_45_to_60(self):
-        short_44 = make_paragraph(8) + " Maya reads good books."
-        self.assertEqual(len(validator.words_in(short_44)), 44)
-        report = validator.validate_text(short_44)
-        self.assertIn("paragraph_word_count", [issue.code for issue in report.issues])
-        self.assertFalse(report.passed)
+        missing_answer = self.good.replace(
+            "### Who is Jhegson Méndez?\n\n"
+            "Ecuadorian defensive midfielder who joined Mamelodi Sundowns in December 2026 "
+            "after returning to Independiente del Valle.\n\n"
+            "### How old is Jhegson Méndez?",
+            "### Who is Jhegson Méndez?\n\n### How old is Jhegson Méndez?",
+        )
+        self.assertNotEqual(missing_answer, self.good)
+        self.assertIn("faq_missing_answer", codes(validator.validate_text(missing_answer)))
 
-        at_45 = make_paragraph(9)
-        self.assertEqual(len(validator.words_in(at_45)), 45)
-        report = validator.validate_text(at_45)
+    # 6. Placeholder scanning
+    def test_placeholder_copy_is_rejected_in_prose_and_tables(self):
+        prose_placeholder = self.good.replace(
+            "as a free agent in December 2026.\n\n|  |  |",
+            "as a free agent in December 2026. This section will be updated soon.\n\n|  |  |",
+        )
+        report = validator.validate_text(prose_placeholder)
+        self.assertIn("placeholder_text", codes(report))
+
+        weak_cell = self.good.replace(
+            "| **Marital Status** | Private; older profiles listed single |",
+            "| **Marital Status** | Unknown |",
+        )
+        report = validator.validate_text(weak_cell)
+        self.assertIn("placeholder_text", codes(report))
+        self.assertTrue(any("Weak table value" in issue.message for issue in report.issues))
+
+    # 7. Prose bounds and sentence checks
+    def test_prose_paragraph_bounds_and_sentence_style_checks(self):
+        short_intro = self.good.replace(
+            "Jhegson Méndez is an Ecuadorian professional footballer who plays as a defensive midfielder "
+            "for Mamelodi Sundowns in South Africa. He came through Independiente del Valle's academy "
+            "and later played for Orlando City, Los Angeles FC, São Paulo and Elche. Sundowns officially "
+            "unveiled him on 30 December 2026.",
+            "Jhegson Méndez is a footballer.",
+        )
+        report = validator.validate_text(short_intro)
+        self.assertIn("paragraph_word_count", codes(report))
+
+        long_sentence = self.good.replace(
+            "social media and estimated net worth.\n",
+            "social media and estimated net worth. He has played football in Ecuador, the United States, "
+            "Brazil, Spain and South Africa during a club career that has taken him from Mira to Quito, "
+            "Orlando, Los Angeles, São Paulo, Elche and Pretoria over more than a decade as a professional.\n",
+        )
+        report = validator.validate_text(long_sentence)
+        self.assertIn("sentence_too_long", codes(report))
+
+        filler_and_repeat = self.good.replace(
+            "social media and estimated net worth.\n",
+            "social media and estimated net worth. This is very important. "
+            "Jhegson Méndez was born on 26 April 1997 in Mira, Ecuador.\n",
+        )
+        report = validator.validate_text(filler_and_repeat)
+        self.assertIn("filler", codes(report))
+        self.assertIn("repeated_sentence", codes(report))
+
+        no_punctuation = self.good.replace(
+            "He keeps his parents and siblings out of the public eye. "
+            "He moved from Independiente del Valle to Mamelodi Sundowns as a free agent in December 2026.",
+            "He keeps his parents and siblings out of the public eye. "
+            "He moved from Independiente del Valle to Mamelodi Sundowns as a free agent in December 2026",
+        )
+        self.assertNotEqual(no_punctuation, self.good)
+        self.assertIn("missing_punctuation", codes(validator.validate_text(no_punctuation)))
+
+    # 8. Table checks
+    def test_table_structure_and_cell_checks(self):
+        bad_separator = self.good.replace("| --- | --- |", "| --- |", 1)
+        report = validator.validate_text(bad_separator)
+        self.assertIn("table_malformed", codes(report))
+
+        empty_cell = self.good.replace("| **Nickname** | Sebas |", "| **Nickname** |  |")
+        report = validator.validate_text(empty_cell)
+        self.assertIn("table_empty_cell", codes(report))
+
+        thin_achievements = re.sub(
+            r"\| \*\*(?:Ecuador Caps|Senior Goals|Major Tournaments|Transfer Fee History)\*\* \|[^\n]*\n",
+            "",
+            self.good,
+        )
+        self.assertNotEqual(thin_achievements, self.good)
+        report = validator.validate_text(thin_achievements)
+        self.assertIn("table_too_few_rows", codes(report))
+
+    # 9. Net worth hedging
+    def test_net_worth_section_requires_estimate_language(self):
+        start = self.good.index("## Jhegson Mendez Net Worth and Salary Information")
+        end = self.good.index("## Common Questions About Jhegson Mendez")
+        replacement = (
+            "## Jhegson Mendez Net Worth and Salary Information\n\n"
+            "Jhegson Méndez has a fortune of $3 million in 2026. His contract with Mamelodi Sundowns "
+            "pays a salary that remains private. He also earns money from football bonuses and commercial work. "
+            "The total reflects his playing career in Ecuador, the United States, Brazil and Spain.\n\n"
+            "|  |  |\n"
+            "| --- | --- |\n"
+            "| **Total** | $3 million |\n"
+            "| **Contract** | Private |\n"
+            "| **Source** | Public profiles |\n\n"
+        )
+        mutated = self.good[:start] + replacement + self.good[end:]
+        report = validator.validate_text(mutated)
+        self.assertEqual(report.errors, 0, [issue for issue in report.issues if issue.severity == "error"])
+        self.assertIn("net_worth_unhedged", codes(report))
+
+    # 10. Images, optional captions, and allow-warnings
+    def test_images_captions_and_warning_opt_in(self):
+        image = (
+            "![Jhegson Méndez in action for Orlando City](https://example.com/jhegson-mendez.jpg)\n"
+            "*Jhegson Méndez in action for Orlando City*\n\n"
+        )
+        with_image = self.good.replace(
+            "## Jhegson Mendez Short Bio\n\n",
+            "## Jhegson Mendez Short Bio\n\n" + image,
+            1,
+        )
+        report = validator.validate_text(with_image)
         self.assertEqual((report.errors, report.warnings), (0, 0), report.issues)
         self.assertTrue(report.passed)
 
-        at_60 = make_paragraph(12)
-        self.assertEqual(len(validator.words_in(at_60)), 60)
-        report = validator.validate_text(at_60)
-        self.assertEqual((report.errors, report.warnings), (0, 0), report.issues)
-        self.assertTrue(report.passed)
-
-        long_61 = " ".join(FIVE_WORD_SENTENCES[:11] + ["Ravi plants a green tree today."])
-        self.assertEqual(len(validator.words_in(long_61)), 61)
-        report = validator.validate_text(long_61)
-        self.assertIn("paragraph_word_count", [issue.code for issue in report.issues])
+        no_alt = with_image.replace(
+            "![Jhegson Méndez in action for Orlando City]",
+            "![]",
+            1,
+        )
+        report = validator.validate_text(no_alt)
+        self.assertEqual(report.errors, 0)
+        self.assertIn("image_missing_alt", codes(report))
         self.assertFalse(report.passed)
+        self.assertTrue(validator.validate_text(no_alt, allow_warnings=True).passed)
 
-    # Extra coverage: participial phrases are errors
-    def test_participial_phrases_are_detected(self):
-        cases = [
-            "Walking to work, Maya called her sister.",
-            "The report, written in a hurry, had a small mistake.",
-        ]
-        for sentence in cases:
-            with self.subTest(sentence=sentence):
-                report = only_short_check(sentence)
-                self.assertIn("participial_phrase", [issue.code for issue in report.issues])
-                self.assertFalse(report.passed)
-
-    # Extra coverage: Markdown structure and exact line reporting
-    def test_markdown_structure_is_ignored_and_source_lines_are_reported(self):
+    # 11. Markdown comments, front matter, and code fences are ignored
+    def test_non_article_markdown_is_ignored(self):
         text = (
             "---\n"
-            "title: Draft\n"
+            "title: Draft with TBD and will update soon\n"
             "---\n\n"
-            "# Heading with and because\n\n"
-            "<!-- hidden note with because; and, and, and -->\n\n"
-            "## Section\n\n"
-            "Maya opened the door and she walked inside.\n\n"
-            "- A list item with because\n"
-            "| table | cell |\n"
-            "```\n"
-            "code with because\n"
-            "```\n"
+            "<!-- hidden note: will update soon; TBD; Unknown -->\n\n"
+            + self.good
+            + "\n\n```text\nwill update soon; TBD\n```\n"
         )
-        report = validator.validate_text(text, min_words=1, max_words=60)
-        self.assertEqual(report.paragraphs, 1)
-        self.assertEqual(report.paragraph_lines, [11])
-        error = next(issue for issue in report.issues if issue.severity == "error")
-        self.assertEqual(error.line, 11)
-        self.assertEqual(error.paragraph, 1)
-        self.assertEqual(error.sentence, 1)
-        self.assertEqual(error.code, "compound_conjunction")
+        report = validator.validate_text(text)
+        self.assertEqual((report.errors, report.warnings), (0, 0), report.issues)
+        self.assertEqual(report.title, "Jhegson Mendez")
 
-    # Extra coverage: CLI behavior and JSON output
+    # 12. Title check
+    def test_h1_title_is_required(self):
+        no_title = self.good.replace("# Jhegson Mendez\n\n", "", 1)
+        report = validator.validate_text(no_title)
+        self.assertIn("missing_title", codes(report))
+
+    # 13. CLI behavior and JSON output
     def test_cli_exit_codes_and_json_report(self):
         good = subprocess.run(
-            [sys.executable, str(SCRIPTS / "validator.py"), str(ROOT / "examples" / "good-example.md")],
+            [sys.executable, str(SCRIPTS / "validator.py"), str(GOOD_PATH)],
             capture_output=True,
             text=True,
             encoding="utf-8",
         )
         self.assertEqual(good.returncode, 0, good.stderr)
-        self.assertIn("PASS", good.stdout)
-        self.assertIn("Paragraph 1 (line 3): 52 words [OK]", good.stdout)
-        self.assertIn("Paragraph 2 (line 5): 52 words [OK]", good.stdout)
+        self.assertIn("PASS: Jhegson Mendez", good.stdout)
+        self.assertIn("9 FAQ item(s)", good.stdout)
         self.assertIn("Result: PASS (0 errors, 0 warnings)", good.stdout)
 
         bad = subprocess.run(
-            [sys.executable, str(SCRIPTS / "validator.py"), str(ROOT / "examples" / "bad-example.md"), "--json"],
+            [sys.executable, str(SCRIPTS / "validator.py"), str(BAD_PATH), "--json"],
             capture_output=True,
             text=True,
             encoding="utf-8",
@@ -230,7 +323,9 @@ class ValidatorTests(unittest.TestCase):
         self.assertEqual(bad.returncode, 1, bad.stderr)
         payload = json.loads(bad.stdout)
         self.assertFalse(payload["passed"])
-        self.assertEqual(payload["paragraph_word_counts"], [29, 76])
+        self.assertEqual(payload["title"], "Bakhar Nabieva")
+        self.assertEqual(payload["faq_count"], 2)
+        self.assertEqual(payload["table_count"], 0)
         self.assertGreater(payload["errors"], 0)
 
 

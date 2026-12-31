@@ -1,29 +1,33 @@
 name: simple-article-writer
-version: 1.0.0
+version: 2.0.0
 description: >-
-  Write clear, easy-to-read articles on any topic using one-clause simple
-  sentences, everyday words, and body paragraphs validated at 45-60 words.
+  Write polished Personage-style biography and net-worth profile articles with
+  a metadata header, two intro paragraphs, quick-fact tables for bio, age,
+  height, relationships, education, career, achievements, social media and net
+  worth, plus a required Common Questions FAQ as the final section.
 entrypoint: SKILL.md
 triggers:
-  - simple article
-  - easy-to-read article
-  - simple sentences
-  - plain English article
-  - accessible blog post
-  - rewrite in simple sentences
+  - celebrity biography
+  - athlete profile
+  - personage profile
+  - wiki-style bio
+  - who is article
+  - net worth article
+  - influencer profile
+  - biography rewrite
 tags:
   - writing
-  - editing
-  - plain-language
-  - articles
-  - simple-sentences
-  - readability
+  - biography
+  - net-worth
+  - profiles
+  - editorial
+  - faq
   - validation
 when_to_use:
-  - The user asks for an article, blog post, explainer, or guide in simple English.
-  - The user asks to rewrite or simplify dense text into short, clear sentences.
-  - The user needs every body paragraph held to 45-60 words without padding.
-  - A writing workflow needs a deterministic style check before delivery.
+  - The user asks for a celebrity biography, wiki-style bio, athlete profile or influencer profile.
+  - The user asks for a net worth, salary, earnings or lifestyle article about a public figure.
+  - The user wants rough notes or an outdated biography rewritten in the Personage profile format.
+  - The user needs quick-fact tables plus a Common Questions FAQ, validated before delivery.
 entrypoints:
   instructions: SKILL.md
   prompt: prompts/generic-agent-prompt.md
@@ -33,15 +37,15 @@ scripts:
     path: scripts/validator.py
     runtime: python3
     dependencies: []
-    description: Validate paragraph length, simple-sentence rules, commas, and vocabulary.
+    description: Validate profile structure, metadata, sections, tables, FAQ, prose length, hedging and placeholders.
     usage: python3 scripts/validator.py draft.md
     options:
       - --json
-      - --allow-term WORD
       - --allow-warnings
       - --min-words N
       - --max-words N
       - --max-sentence-words N
+      - --min-faq N
 resources:
   article_plan: references/article-plan.md
   style_rules: references/style-rules.md
@@ -53,18 +57,39 @@ tests:
   command: python3 -m unittest discover -s tests -v
   path: tests/test_validator.py
 defaults:
-  min_words_per_paragraph: 45
-  max_words_per_paragraph: 60
-  target_words_per_paragraph: 52
-  target_sentence_words: 6-14
-  max_sentence_words: 18
+  desk: The Personage Editorial
+  min_words_per_paragraph: 25
+  max_words_per_paragraph: 90
+  target_words_per_paragraph: 45-70
+  target_sentence_words: 12-25
+  max_sentence_words: 38
+  min_faq_questions: 5
+  recommended_faq_questions: 6-9
+  required_metadata:
+    - From the desk
+    - Born
+    - Age
+    - Net worth
+    - Updated
+  required_sections:
+    - bio
+    - age
+    - physical
+    - relationship
+    - education
+    - career
+    - networth
+    - faq
+  optional_sections:
+    - achievements
+    - social
   allow_warnings: false
 workflow:
   - Research
   - Fact Bank
-  - Paragraph Map
-  - Sentence Bank
-  - Draft
+  - Section Plan
+  - Draft tables and FAQ
+  - Draft prose
+  - Assemble Markdown
   - Python Validator
-  - Fix
-  - Re-validate
+  - Fix and re-validate

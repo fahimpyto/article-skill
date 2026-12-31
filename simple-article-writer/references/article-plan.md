@@ -1,126 +1,156 @@
-# Article Planning Guide
+# Profile Planning Guide
 
-Use these three private planning tables before drafting. They turn research
-into accurate, simple sentences that fit 45-60 word paragraphs. Planning notes
-stay out of the final article.
+Use these private planning tables before drafting. They turn research into a
+complete Personage-style profile with verified tables, readable prose and a
+required FAQ. Planning notes never appear in the finished article.
 
-## 1. Research and Fact Bank
-
-### Research log
+## 1. Research log
 
 | Item | Notes |
 | --- | --- |
-| Topic | |
-| Reader | |
-| Purpose | |
-| Angle | One clear focus for the whole article |
-| Target length | ____ body paragraphs |
-| Sources checked | Source name, URL or citation, date accessed |
+| Subject | |
+| Desk | The Personage Editorial (or user-supplied desk) |
+| Update date | Full date, for example Dec 30, 2026 |
+| Reader | General adult readers |
+| Angle | Why this person matters now |
+| Sources checked | Source name, link or citation, publication date, date accessed |
+| Sensitive limits | Private details to avoid or phrase carefully |
 
-### Fact Bank
+Research rules:
 
-Write one atomic idea per row. Split any row that contains two claims. Mark
-uncertain facts `UNVERIFIED` and leave them out of the article.
+- Prefer official sites, league or club records, verified social accounts,
+  reputable news reporting and established statistics databases.
+- Cross-check birth date, age, height, career moves, awards, follower counts and
+  financial figures across at least two reliable sources when possible.
+- Record the publication or access date for every time-sensitive number.
+- Label estimates, reports and allegations clearly. Never turn an estimate into
+  a fact or an allegation into a conviction.
+- Do not fill a gap with a guess. If a detail is private, unverified or
+  unknown, plan a privacy-safe phrase or omit the optional row.
 
-| ID | Atomic fact (one idea) | Source | Status |
-| --- | --- | --- | --- |
-| F1 | | | Verified |
-| F2 | | | Verified |
-| F3 | | | Verified |
-| F4 | | | Verified |
-| F5 | | | Verified |
-| F6 | | | Verified |
+## 2. Fact Bank
 
-Quality checks for the Fact Bank:
+Write one atomic claim per row. Split rows that combine two claims. Mark
+uncertain facts `UNVERIFIED` and keep them out of the article.
 
-- Each row has exactly one claim, number, or event.
-- Each row has a source tag. Never write "common knowledge" unless it is truly basic and uncontested.
-- No row contains an opinion disguised as a fact. Label analysis as analysis.
-- Every name, date, number, and quote is checked against the source.
-- You have enough facts for 5-8 rows per planned paragraph, with a few spares.
-
-## 2. Paragraph Map
-
-Give each paragraph one small subtopic. Group facts that belong together and
-order the groups logically. Target 52 words per paragraph; allowed range is
-45-60 words.
-
-| Paragraph | Subtopic | Fact IDs | Planned sentences | Target words | Status |
+| ID | Section role | Atomic fact | Source | Date checked | Status |
 | --- | --- | --- | --- | --- | --- |
-| P1 | | F1, F2, F3, F4, F5 | | 52 | Planned |
-| P2 | | F6, F7, F8, F9, F10 | | 52 | Planned |
-| P3 | | | | 52 | Planned |
+| F1 | bio | | | | Verified |
+| F2 | bio | | | | Verified |
+| F3 | age | | | | Verified |
+| F4 | physical | | | | Verified |
+| F5 | relationship | | | | Verified |
+| F6 | education | | | | Verified |
+| F7 | career | | | | Verified |
+| F8 | net worth | | | | Verified |
+
+Suggested coverage before drafting:
+
+| Section role | Useful facts to collect |
+| --- | --- |
+| bio | Full name, nickname, birth date, birthplace, nationality, profession/position, current club/company, known for |
+| age | Birth date, age as of a named month/year, birthplace, hometown, zodiac sign, note on outdated figures |
+| physical | Height in metric and imperial, weight, preferred foot or build, position/profession, public physical details |
+| relationship | Marital status, public partner/spouse if reliably sourced, public family details, residence if public |
+| education | School, college, football academy, training path, youth teams, graduation or debut milestone |
+| career | Early roles, breakthrough, clubs/companies, transfer or job moves, current role, documented controversy |
+| achievements | Awards, honours, records, titles, caps/goals, major tournaments, key milestones |
+| social | Platform, handle, follower count with date, display name, content focus, agency if public |
+| net worth | Estimated net worth with year, verified salary/contract/earnings, valuations, income streams, source note |
+| faq | Short answers to who, age, birthplace, relationship status, net worth, career/clubs, achievements and social handle |
+
+## 3. Section plan
+
+Map facts to the required structure. Every data section needs at least one
+table row set and one prose paragraph. Use valid GFM two-column tables.
+
+| Order | Section role | Required? | Planned heading | Fact IDs | Table rows planned | Prose target | Status |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | Header | Yes | `# {Name}` + standfirst | F1, F2 | - | 1 line | Planned |
+| 2 | Metadata | Yes | Blockquote | F1-F4, net worth | 5 fields | - | Planned |
+| 3 | Intro | Yes | No heading | F1-F4 | - | 2 x 45-70 words | Planned |
+| 4 | bio | Yes | `{Name} Short Bio` | | 4-8 | 45-70 words | Planned |
+| 5 | age | Yes | `How old is {Name}?` | | 4-6 | 45-70 words | Planned |
+| 6 | physical | Yes | `{Name} Height and Physical Description` | | 4-6 | 45-70 words | Planned |
+| 7 | relationship | Yes | `{Name} Relationship and Marital Status` | | 3-5 | 45-70 words | Planned |
+| 8 | education | Yes | `{Name} Educational Background` | | 4-6 | 45-70 words | Planned |
+| 9 | career | Yes | `{Name} Professional Life and Controversy` | | 4-8 | 1-2 x 45-70 words | Planned |
+| 10 | achievements | Optional | `{Name} Career Achievements` | | 3-6 | 45-70 words | Planned |
+| 11 | social | Optional | `{Name} Social Media` | | 1-4 | 45-70 words | Planned |
+| 12 | networth | Yes | `{Name} Net Worth and Salary Information` | | 4-8 | 1-2 x 45-70 words | Planned |
+| 13 | faq | Yes, last | `Common Questions About {Name}` | | - | 6-9 x 1-3 sentences | Planned |
 
 Planning rules:
 
-- One paragraph = one small subtopic. Do not mix two unrelated ideas.
-- Order paragraphs by time, logic, or importance. Keep that order clear to a reader who skims the headings.
-- Estimate words before writing: 5-8 simple sentences of 6-12 words usually fit 45-60 words.
-- If a paragraph has fewer than five solid facts, research more or merge it with a related paragraph.
-- If a group has too many facts, move the extras to a spare list. Do not squeeze them in.
-- Never plan filler, repeated claims, or invented detail to reach the word count.
+- If a section has fewer than three solid facts, research more before drafting.
+- The bio section can support extra rows such as nickname, known for, current
+  club/company, position, nationality and birth details.
+- If formal education is private, use football academy, training path, youth
+  teams or debut facts instead of dropping the section.
+- Keep optional achievements and social media between career and net worth.
+- Plan one or two privacy-safe lines when relationship or family details are
+  not public. Never leave a required section blank.
+- Keep the FAQ last. Plan 6-9 questions; 5 is the hard minimum.
 
-## 3. Sentence Bank
+## 4. Net worth evidence matrix
 
-Convert each fact into one standalone simple sentence. A sentence is ready only
-when it has one subject-verb idea, easy words, and no banned connectives.
+Net worth is the most sensitive section. Separate verified facts from
+estimates before writing a single number.
 
-| Sentence ID | Source fact | Simple sentence | Words | One idea? | Banned words? | Comma count |
-| --- | --- | --- | --- | --- | --- | --- |
-| S1 | F1 | | | Yes | No | 0 |
-| S2 | F2 | | | Yes | No | 0 |
-| S3 | F3 | | | Yes | No | 0 |
-| S4 | F4 | | | Yes | No | 0 |
+| Item | Value | Status (verified / estimate / reported / private) | Source | As-of date |
+| --- | --- | --- | --- | --- |
+| Estimated net worth | | | | |
+| Contract salary | | | | |
+| Career earnings | | | | |
+| Business / brand income | | | | |
+| Market or transfer valuation | | | | |
+| Property or assets | | | | |
 
-Rules for each sentence:
+Writing rules for the section:
 
-- Target 6-14 words. Never exceed 18 words. Avoid sentences under 3 words.
-- Start with a clear subject and a clear verb: "Workers build the hive."
-- One idea per sentence. Two actions usually need two sentences.
-- Replace hard words. Use `references/word-choice-guide.md`.
-- Do not use `and`, `but`, `or`, `so`, `yet`, `for`, `nor`, or any semicolon.
-- Do not use `because`, `although`, `while`, `since`, `if`, `when`, `which`, `that`, `who`, `where`, `after`, `before`, `as`, `whereas`, `despite`, or `though` anywhere in a sentence.
-- Avoid `-ing` or `-ed` phrases at the start, middle, or end of a sentence unless the word is the main verb or a necessary adjective.
-- Keep at most one comma; zero is better.
-- Read each sentence alone. It should still make sense without the previous sentence.
+- Lead with a clearly hedged estimate, for example: "Estimated net worth is
+  about $3 million in 2026."
+- Name what is verified separately from what is estimated.
+- When sources disagree, state both: "Transfermarkt values him around
+  EUR 900,000, while FotMob lists EUR 430,000."
+- Do not sum unrelated figures into a precise total. Keep it an editorial
+  estimate and say so.
+- Use `approx.`, `estimated`, `about`, `reported`, `roughly` or `as of` in the
+  section so the validator's `net_worth_unhedged` warning does not fire.
 
-### Sentence total check
+## 5. FAQ planner
 
-| Paragraph | Sentence IDs | Sum of words | In 45-60 range? |
+| # | Question | Answer (1-3 sentences) | Fact IDs |
 | --- | --- | --- | --- |
-| P1 | S1-S8 | | |
-| P2 | S9-S17 | | |
+| 1 | Who is {Name}? | | |
+| 2 | How old is {Name}? | | |
+| 3 | Where was {Name} born? | | |
+| 4 | Is {Name} married? | | |
+| 5 | What is {Name}'s net worth? | | |
+| 6 | Which clubs/companies has {Name} worked with? | | |
+| 7 | What are {Name}'s biggest achievements? | | |
+| 8 | What is {Name}'s Instagram handle? | | |
 
-If the sum is under 45, return to the Fact Bank for one more real detail. If
-the sum is over 60, cut a weak or repeated sentence or move a complete fact to
-the next paragraph. Never pad.
+FAQ rules:
 
-## 4. Worked micro-example
+- Use `###` question headings that end with `?`.
+- Put each answer in its own paragraph directly below the heading.
+- Keep answers to 1-3 direct sentences; 8-30 words is typical.
+- Every answer must match the facts in the body and tables.
+- For private matters, answer with a privacy-safe line, for example: "He keeps
+  his romantic life private; older profiles listed him as single."
 
-Topic: honeybees. Private facts and their simple sentences:
+## 6. Drafting checklist
 
-| ID | Atomic fact | Simple sentence | Words |
-| --- | --- | --- | --- |
-| F1 | Honeybees live in large groups. | Honeybees live together in large groups. | 6 |
-| F2 | These groups are called colonies. | People often call these groups colonies. | 6 |
-| F3 | One queen lays all the eggs. | One queen lays all the eggs. | 6 |
-| F4 | Worker bees tend the eggs. | Many worker bees tend all those eggs. | 7 |
-| F5 | Workers build the wax hive. | Workers also build the wax hive. | 6 |
-| F6 | Bees collect nectar from flowers. | They gather sweet nectar from bright flowers. | 7 |
-| F7 | Bees turn nectar into honey. | They turn the nectar into golden honey. | 7 |
-| F8 | Bees store honey in the hive. | They store this honey inside the hive. | 7 |
+Before running the validator, confirm:
 
-Total: 52 words. See `examples/good-example.md` for the assembled paragraph.
-
-## 5. Handoff to drafting
-
-Before drafting, confirm:
-
-- [ ] Every planned sentence maps to a verified fact.
-- [ ] Every paragraph's sentence words total 45-60.
-- [ ] No banned word appears in the Sentence Bank.
-- [ ] No sentence needs a second clause to make sense.
-- [ ] The order tells a clear story from first paragraph to last.
-
-Then assemble the sentences into `draft.md` under clear headings and run the
-Python validator.
+- [ ] The metadata blockquote has From the desk, Born, Age, Net worth and a full Updated date.
+- [ ] Two intro paragraphs sit between the metadata and the first H2.
+- [ ] All eight required section roles are present and in order.
+- [ ] Achievements and social media, when present, sit between career and net worth.
+- [ ] Every data section has a valid two-column table and at least one prose paragraph.
+- [ ] Every prose paragraph is 25-90 words; target 45-70 words.
+- [ ] No placeholders, weak table cells, empty cells, filler or duplicate sentences remain.
+- [ ] Net worth, ages and follower counts are dated and hedged.
+- [ ] Common Questions is the final section with 6-9 H3 questions and short answers.
+- [ ] Run `python3 scripts/validator.py draft.md` and fix until it reports `PASS (0 errors, 0 warnings)`.
